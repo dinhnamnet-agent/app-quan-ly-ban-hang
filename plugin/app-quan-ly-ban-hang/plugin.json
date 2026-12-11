@@ -1,0 +1,11 @@
+{
+  "name": "app-quan-ly-ban-hang",
+  "description": "App - quản lý bán hàng: Bộ công cụ & quy chuẩn dựng Web App bán hàng, CRM, Kho, Auth RBAC bằng FastAPI + SQLite, Import Google Sheets và deploy Vercel.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Dùng skill App - quản lý bán hàng dựng web app mới từ link Google Sheets",
+    "Tạo đơn hàng nhanh có tìm khách cũ, khóa giá bán và giảm giá 10% - 15% - 25%",
+    "Thêm tài khoản nhân viên mới và ẩn mục Quản trị SQLite cho nhân viên",
+    "Đóng gói và deploy App bán hàng lên Vercel Production"
+  ]
+}

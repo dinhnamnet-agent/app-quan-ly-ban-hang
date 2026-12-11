@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="vi" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>App bán hàng - Gemini — Quản lý Bán hàng, CRM &amp; Marketing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Be Vietnam Pro', 'Inter', 'system-ui', 'sans-serif'] },
+        },
+      },
+    };
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body class="h-full bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-blue-50/50 to-indigo-100/60 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+    <button type="button" onclick="App.toggleTheme()" class="fixed top-4 right-4 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 shadow-xs hover:bg-slate-50 dark:hover:bg-slate-700 transition" title="Chuyển chế độ Sáng / Tối">
+      <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
+      <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>
+    </button>
+
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl p-7 sm:p-8 space-y-6 animate-scale-in">
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-blue-600/25">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+          </svg>
+        </div>
+        <h1 class="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">App bán hàng - Gemini</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Đăng nhập tài khoản Quản trị viên hoặc Nhân viên</p>
+      </div>
+
+      <form id="login-form" onsubmit="App.submitLogin(event)" class="space-y-4">
+        <div id="login-error" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs font-semibold text-rose-700 dark:text-rose-300"></div>
+
+        <div class="space-y-1.5">
+          <label for="login-username" class="block text-xs font-semibold text-slate-700 dark:text-slate-200">Tên đăng nhập</label>
+          <input id="login-username" type="text" required autocomplete="username" spellcheck="false"
+            placeholder="Nhập tên đăng nhập (VD: admin)"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="login-password" class="block text-xs font-semibold text-slate-700 dark:text-slate-200">Mật khẩu</label>
+          <div class="relative">
+            <input id="login-password" type="password" required autocomplete="current-password"
+              placeholder="Nhập mật khẩu..."
+              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button type="button" onclick="App.toggleLoginPassword()" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" aria-label="Hiện/ẩn mật khẩu">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="login-submit-btn" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-md shadow-blue-600/20 transition">
+          Đăng nhập
+        </button>
+      </form>
+
+      <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 text-center">Chọn nhanh tài khoản mặc định</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="App.fillDemoLogin('admin', 'admin123')" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-950/30 text-left transition">
+            <div class="text-xs font-bold text-slate-800 dark:text-slate-100">Quản trị viên</div>
+            <div class="text-[11px] font-mono text-slate-500">admin / admin123</div>
+          </button>
+          <button type="button" onclick="App.fillDemoLogin('nhanvien', '123456')" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-emerald-500 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30 text-left transition">
+            <div class="text-xs font-bold text-slate-800 dark:text-slate-100">Nhân viên</div>
+            <div class="text-[11px] font-mono text-slate-500">nhanvien / 123456</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="App.toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+  <div id="app-shell" class="hidden min-h-full flex">
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="h-16 px-5 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-600/25">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+            </svg>
+          </div>
+          <div>
+            <div class="font-bold text-sm tracking-tight text-slate-900 dark:text-white leading-tight">App bán hàng - Gemini</div>
+            <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">SQLite · Bán hàng &amp; CRM</div>
+          </div>
+        </div>
+        <button type="button" onclick="App.toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+        <button type="button" data-nav="dashboard" onclick="App.navigate('dashboard')" class="nav-item active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
+          <span>Tổng quan</span>
+        </button>
+
+        <button type="button" data-nav="orders" onclick="App.navigate('orders')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z"/></svg>
+          <span>Đơn hàng</span>
+        </button>
+
+        <button type="button" data-nav="products" onclick="App.navigate('products')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>
+          <span>Sản phẩm &amp; Kho</span>
+        </button>
+
+        <button type="button" data-nav="customers" onclick="App.navigate('customers')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+          <span>Khách hàng (CRM)</span>
+        </button>
+
+        <button type="button" data-nav="campaigns" onclick="App.navigate('campaigns')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.835 2.535M10.34 6.66a23.847 23.847 0 008.835-2.535m0 0A23.74 23.74 0 0018.795 3m.38 1.125a23.91 23.91 0 011.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 001.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 010 3.46"/></svg>
+          <span>Chiến dịch &amp; Traffic</span>
+        </button>
+
+        <button type="button" id="nav-system-btn" data-nav="system" onclick="App.navigate('system')" class="hidden nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125"/></svg>
+          <span>Dữ liệu &amp; SQLite</span>
+        </button>
+
+        <button type="button" id="nav-users-btn" data-nav="users" onclick="App.navigate('users')" class="hidden nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/></svg>
+          <span>Nhân viên &amp; Tài khoản</span>
+        </button>
+      </nav>
+
+      <div class="p-3.5 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+        <div id="sidebar-user-card" class="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-3 text-xs space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div id="current-user-name" class="font-bold text-slate-900 dark:text-white truncate">—</div>
+              <div id="current-user-username" class="text-[11px] font-mono text-slate-500 truncate">@—</div>
+            </div>
+            <span id="current-user-role-badge"></span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-200/70 dark:border-slate-700/70">
+            <button type="button" onclick="App.openChangePasswordModal()" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition">Đổi MK</button>
+            <button type="button" onclick="App.logout()" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-950/70 transition">Đăng xuất</button>
+          </div>
+        </div>
+        <div id="sidebar-db-status" class="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-2.5 text-xs space-y-0.5">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-slate-700 dark:text-slate-200">SQLite Local</span>
+            <span class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>WAL
+            </span>
+          </div>
+          <div id="sidebar-db-counts" class="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">Đang tải...</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="flex-1 lg:pl-64 flex flex-col min-w-0">
+      <header class="sticky top-0 z-30 h-16 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="App.toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Mở menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+          </button>
+          <div class="min-w-0">
+            <h1 id="page-title" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">Tổng quan Kinh doanh</h1>
+            <p id="page-subtitle" class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block truncate">Phân tích doanh thu, lợi nhuận, khách hàng và hiệu quả chiến dịch thời gian thực</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="App.openOrderModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-600/20 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            <span>Tạo đơn mới</span>
+          </button>
+
+          <button type="button" id="theme-toggle" onclick="App.toggleTheme()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition" title="Chuyển chế độ Sáng / Tối">
+            <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
+            <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto space-y-6">
+
+        <!-- SCREEN 1: DASHBOARD -->
+        <section id="view-dashboard" class="view-section space-y-5">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs">
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 items-end">
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Tháng</label>
+                <select id="dash-month" onchange="App.loadDashboard()" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Từ ngày</label>
+                <input id="dash-date-from" type="date" onchange="App.loadDashboard()" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Đến ngày</label>
+                <input id="dash-date-to" type="date" onchange="App.loadDashboard()" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Kênh bán</label>
+                <select id="dash-channel" onchange="App.loadDashboard()" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Khu vực</label>
+                <select id="dash-region" onchange="App.loadDashboard()" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium">
+                  <option value="">Tất cả</option>
+                  <option value="Bắc">Miền Bắc</option>
+                  <option value="Trung">Miền Trung</option>
+                  <option value="Nam">Miền Nam</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Ngành hàng</label>
+                <select id="dash-category" onchange="App.loadDashboard()" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Phân khúc</label>
+                <select id="dash-segment" onchange="App.loadDashboard()" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium">
+                  <option value="">Tất cả</option>
+                  <option value="VIP">VIP</option>
+                  <option value="Quay lại">Quay lại</option>
+                  <option value="Mới">Mới</option>
+                </select>
+              </div>
+              <div>
+                <button type="button" onclick="App.resetDashboardFilters()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Xóa bộ lọc</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="dash-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-4"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="text-sm font-bold text-slate-900 dark:text-white">Doanh thu &amp; Lợi nhuận gộp theo Tháng</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">So sánh quy mô doanh thu và biên lợi nhuận từng tháng</p>
+                </div>
+              </div>
+              <div class="h-72"><canvas id="chart-monthly"></canvas></div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs">
+              <div class="mb-4">
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white">Tỷ trọng theo Kênh bán</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Phân bổ doanh thu trên 5 sàn &amp; Website</p>
+              </div>
+              <div class="h-72"><canvas id="chart-channel"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs">
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <div>
+                  <h2 class="text-sm font-bold text-slate-900 dark:text-white">Top 10 Sản phẩm &amp; Ngành hàng</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Xếp hạng đóng góp doanh thu cao nhất</p>
+                </div>
+                <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 text-xs">
+                  <button type="button" id="tab-chart-sku" onclick="App.switchProductChart('sku')" class="px-2.5 py-1 rounded-md font-semibold bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-300 shadow-xs">Top 10 SKU</button>
+                  <button type="button" id="tab-chart-cat" onclick="App.switchProductChart('category')" class="px-2.5 py-1 rounded-md font-medium text-slate-600 dark:text-slate-300">Ngành hàng</button>
+                </div>
+              </div>
+              <div class="h-72"><canvas id="chart-products"></canvas></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs">
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white mb-1">Theo Khu vực</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Bắc / Trung / Nam</p>
+                <div class="h-64"><canvas id="chart-region"></canvas></div>
+              </div>
+              <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs">
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white mb-1">Theo Phân khúc KH</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">VIP / Quay lại / Mới</p>
+                <div class="h-64"><canvas id="chart-segment"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                  <h2 class="text-sm font-bold text-slate-900 dark:text-white">Cảnh báo Đơn hàng Lợi nhuận âm</h2>
+                </div>
+                <button type="button" onclick="App.openLossOrders()" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">Xem tất cả</button>
+              </div>
+              <div id="dash-loss-orders" class="overflow-x-auto"></div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                  <h2 class="text-sm font-bold text-slate-900 dark:text-white">Sản phẩm Tồn kho thấp</h2>
+                </div>
+                <button type="button" onclick="App.navigate('products')" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">Quản lý kho</button>
+              </div>
+              <div id="dash-low-stock" class="overflow-x-auto"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 2: ORDERS -->
+        <section id="view-orders" class="view-section hidden space-y-4">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs space-y-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="relative flex-1 min-w-[220px]">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+                <input id="ord-search" type="search" placeholder="Tìm mã đơn, tên khách, SĐT, SKU, tên sản phẩm..." oninput="App.debouncedLoadOrders()" class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+              <select id="ord-month" onchange="App.loadOrders(1)" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium"></select>
+              <select id="ord-channel" onchange="App.loadOrders(1)" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium"></select>
+              <select id="ord-campaign" onchange="App.loadOrders(1)" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium"></select>
+              <select id="ord-traffic" onchange="App.loadOrders(1)" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium"></select>
+              <select id="ord-region" onchange="App.loadOrders(1)" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium">
+                <option value="">Mọi khu vực</option>
+                <option value="Bắc">Miền Bắc</option>
+                <option value="Trung">Miền Trung</option>
+                <option value="Nam">Miền Nam</option>
+              </select>
+              <select id="ord-rating" onchange="App.loadOrders(1)" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium">
+                <option value="">Mọi đánh giá</option>
+                <option value="5">5 sao</option>
+                <option value="4">4 sao</option>
+                <option value="3">3 sao</option>
+                <option value="2">2 sao</option>
+                <option value="1">1 sao</option>
+                <option value="unrated">Chưa đánh giá</option>
+              </select>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div class="flex flex-wrap items-center gap-3">
+                <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-rose-600 dark:text-rose-400">
+                  <input id="ord-loss-only" type="checkbox" onchange="App.loadOrders(1)" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
+                  <span>Chỉ xem đơn lỗ gộp</span>
+                </label>
+                <button type="button" onclick="App.resetOrderFilters()" class="text-xs font-medium text-slate-500 hover:text-blue-600">Xóa bộ lọc</button>
+              </div>
+              <div id="ord-summary-bar" class="text-xs text-slate-600 dark:text-slate-300 tabular-nums flex flex-wrap items-center gap-4"></div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="data-table w-full text-sm">
+                <thead class="bg-slate-50 dark:bg-slate-800/80 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                  <tr>
+                    <th class="px-4 py-3 text-left sortable-th" onclick="App.sortOrders('order_code')">Mã đơn</th>
+                    <th class="px-4 py-3 text-left sortable-th" onclick="App.sortOrders('order_date')">Ngày đặt</th>
+                    <th class="px-4 py-3 text-left sortable-th" onclick="App.sortOrders('customer_name')">Khách hàng</th>
+                    <th class="px-4 py-3 text-left">Sản phẩm</th>
+                    <th class="px-4 py-3 text-right sortable-th" onclick="App.sortOrders('total_quantity')">SL</th>
+                    <th class="px-4 py-3 text-right sortable-th" onclick="App.sortOrders('total_revenue')">Doanh thu</th>
+                    <th class="px-4 py-3 text-right sortable-th" onclick="App.sortOrders('total_gross_profit')">Lợi nhuận gộp</th>
+                    <th class="px-4 py-3 text-left sortable-th" onclick="App.sortOrders('channel')">Kênh / Chiến dịch</th>
+                    <th class="px-4 py-3 text-left">Giao đến</th>
+                    <th class="px-4 py-3 text-right sortable-th" onclick="App.sortOrders('rating')">Sao</th>
+                    <th class="px-4 py-3 text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="orders-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+            <div id="orders-pagination" class="px-4 py-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs"></div>
+          </div>
+        </section>
+
+        <!-- SCREEN 3: PRODUCTS & INVENTORY -->
+        <section id="view-products" class="view-section hidden space-y-4">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3 flex-1 min-w-[260px]">
+              <input id="prod-search" type="search" placeholder="Tìm theo SKU, tên sản phẩm..." oninput="App.loadProducts()" class="w-64 max-w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <select id="prod-category" onchange="App.loadProducts()" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium"></select>
+              <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-0.5 text-xs">
+                <button type="button" id="prod-tab-list" onclick="App.switchProductsTab('list')" class="px-3 py-1.5 rounded-lg font-semibold bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-300 shadow-xs">Danh mục SKU</button>
+                <button type="button" id="prod-tab-logs" onclick="App.switchProductsTab('logs')" class="px-3 py-1.5 rounded-lg font-medium text-slate-600 dark:text-slate-300">Nhật ký tồn kho</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer bg-slate-50 dark:bg-slate-800 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700">
+                <input id="toggle-auto-deduct" type="checkbox" onchange="App.toggleAutoDeduct(this.checked)" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                <span>Tự động trừ tồn kho khi tạo đơn</span>
+              </label>
+              <button type="button" onclick="App.openProductModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                <span>Thêm SKU</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="products-list-panel" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="data-table w-full text-sm">
+                <thead class="bg-slate-50 dark:bg-slate-800/80 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                  <tr>
+                    <th class="px-4 py-3 text-left">Mã SKU</th>
+                    <th class="px-4 py-3 text-left">Tên sản phẩm</th>
+                    <th class="px-4 py-3 text-left">Ngành hàng</th>
+                    <th class="px-4 py-3 text-left">ĐVT</th>
+                    <th class="px-4 py-3 text-right">Giá vốn</th>
+                    <th class="px-4 py-3 text-right">Giá bán</th>
+                    <th class="px-4 py-3 text-right">Biên lãi %</th>
+                    <th class="px-4 py-3 text-right">Đã bán</th>
+                    <th class="px-4 py-3 text-right">Tổng doanh thu</th>
+                    <th class="px-4 py-3 text-right">Tồn kho</th>
+                    <th class="px-4 py-3 text-left">Trạng thái</th>
+                    <th class="px-4 py-3 text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="products-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="products-logs-panel" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="data-table w-full text-sm">
+                <thead class="bg-slate-50 dark:bg-slate-800/80 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                  <tr>
+                    <th class="px-4 py-3 text-left">Thời gian</th>
+                    <th class="px-4 py-3 text-left">SKU</th>
+                    <th class="px-4 py-3 text-left">Sản phẩm</th>
+                    <th class="px-4 py-3 text-left">Loại nghiệp vụ</th>
+                    <th class="px-4 py-3 text-right">Thay đổi</th>
+                    <th class="px-4 py-3 text-right">Tồn sau</th>
+                    <th class="px-4 py-3 text-left">Mã đơn tham chiếu</th>
+                    <th class="px-4 py-3 text-left">Ghi chú</th>
+                  </tr>
+                </thead>
+                <tbody id="inventory-logs-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 4: CUSTOMERS CRM -->
+        <section id="view-customers" class="view-section hidden space-y-5">
+          <div id="cust-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Tóm tắt theo Phân khúc</h3>
+              <div id="cust-segment-table" class="overflow-x-auto"></div>
+            </div>
+
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs flex flex-col justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-3">
+                <input id="cust-search" type="search" placeholder="Tìm mã KH, họ tên, SĐT, email, thành phố..." oninput="App.debouncedLoadCustomers()" class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                <select id="cust-segment" onchange="App.loadCustomers(1)" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium">
+                  <option value="">Mọi phân khúc</option>
+                  <option value="VIP">VIP</option>
+                  <option value="Quay lại">Quay lại</option>
+                  <option value="Mới">Mới</option>
+                </select>
+                <select id="cust-region" onchange="App.loadCustomers(1)" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium">
+                  <option value="">Mọi khu vực</option>
+                  <option value="Bắc">Miền Bắc</option>
+                  <option value="Trung">Miền Trung</option>
+                  <option value="Nam">Miền Nam</option>
+                </select>
+                <button type="button" onclick="App.openCustomerModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                  <span>Thêm khách hàng</span>
+                </button>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Số liệu hiệu suất được tính động trực tiếp từ View <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[11px]">v_customer_performance</code>. Bấm <strong>360°</strong> để xem toàn bộ lịch sử mua hàng.</p>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="data-table w-full text-sm">
+                <thead class="bg-slate-50 dark:bg-slate-800/80 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                  <tr>
+                    <th class="px-4 py-3 text-left sortable-th" onclick="App.sortCustomers('customer_code')">Mã KH</th>
+                    <th class="px-4 py-3 text-left sortable-th" onclick="App.sortCustomers('full_name')">Họ và tên</th>
+                    <th class="px-4 py-3 text-left">Liên hệ</th>
+                    <th class="px-4 py-3 text-left sortable-th" onclick="App.sortCustomers('segment')">Phân khúc</th>
+                    <th class="px-4 py-3 text-left">Khu vực</th>
+                    <th class="px-4 py-3 text-right sortable-th" onclick="App.sortCustomers('order_count')">Số đơn</th>
+                    <th class="px-4 py-3 text-right sortable-th" onclick="App.sortCustomers('total_quantity')">Tổng SP</th>
+                    <th class="px-4 py-3 text-right sortable-th" onclick="App.sortCustomers('total_revenue')">Tổng doanh thu</th>
+                    <th class="px-4 py-3 text-right sortable-th" onclick="App.sortCustomers('total_gross_profit')">Tổng lợi nhuận</th>
+                    <th class="px-4 py-3 text-right sortable-th" onclick="App.sortCustomers('avg_order_value')">TB / Đơn</th>
+                    <th class="px-4 py-3 text-left sortable-th" onclick="App.sortCustomers('last_order_date')">Đơn gần nhất</th>
+                    <th class="px-4 py-3 text-right sortable-th" onclick="App.sortCustomers('avg_rating')">Đánh giá TB</th>
+                    <th class="px-4 py-3 text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="customers-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+            <div id="customers-pagination" class="px-4 py-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs"></div>
+          </div>
+        </section>
+
+        <!-- SCREEN 5: CAMPAIGNS & TRAFFIC -->
+        <section id="view-campaigns" class="view-section hidden space-y-5">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <select id="camp-month" onchange="App.loadCampaigns()" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium"></select>
+              <select id="camp-channel" onchange="App.loadCampaigns()" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium"></select>
+            </div>
+            <button type="button" onclick="App.openCampaignModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+              <span>Thêm chiến dịch &amp; Voucher</span>
+            </button>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">
+              <h2 class="text-sm font-bold text-slate-900 dark:text-white">Hiệu quả theo Chiến dịch Marketing</h2>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="data-table w-full text-sm">
+                <thead class="bg-slate-50 dark:bg-slate-800/80 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                  <tr>
+                    <th class="px-4 py-3 text-left">Chiến dịch</th>
+                    <th class="px-4 py-3 text-left">Mã Voucher</th>
+                    <th class="px-4 py-3 text-right">Số đơn</th>
+                    <th class="px-4 py-3 text-right">SL bán</th>
+                    <th class="px-4 py-3 text-right">Doanh thu gộp</th>
+                    <th class="px-4 py-3 text-right">Tổng giảm giá</th>
+                    <th class="px-4 py-3 text-right">Tỷ lệ GG</th>
+                    <th class="px-4 py-3 text-right">Doanh thu ròng</th>
+                    <th class="px-4 py-3 text-right">Lợi nhuận gộp</th>
+                    <th class="px-4 py-3 text-right">Biên LN</th>
+                  </tr>
+                </thead>
+                <tbody id="campaign-perf-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
+              <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white">Hiệu quả theo Nguồn Traffic</h2>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="data-table w-full text-sm">
+                  <thead class="bg-slate-50 dark:bg-slate-800/80 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                    <tr>
+                      <th class="px-4 py-3 text-left">Nguồn Traffic</th>
+                      <th class="px-4 py-3 text-right">Số đơn</th>
+                      <th class="px-4 py-3 text-right">Giảm giá</th>
+                      <th class="px-4 py-3 text-right">Doanh thu ròng</th>
+                      <th class="px-4 py-3 text-right">Lợi nhuận gộp</th>
+                    </tr>
+                  </thead>
+                  <tbody id="traffic-perf-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
+              <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white">Danh mục cặp Chiến dịch ↔ Mã Voucher</h2>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="data-table w-full text-sm">
+                  <thead class="bg-slate-50 dark:bg-slate-800/80 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                    <tr>
+                      <th class="px-4 py-3 text-left">Chiến dịch</th>
+                      <th class="px-4 py-3 text-left">Voucher</th>
+                      <th class="px-4 py-3 text-left">Trạng thái</th>
+                      <th class="px-4 py-3 text-right">Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody id="campaign-catalog-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 6: DATA & SQLITE SYSTEM -->
+        <section id="view-system" class="view-section hidden space-y-5">
+          <div id="sys-health-cards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs space-y-4">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white">Import dữ liệu một chạm (Google Sheets / .xlsx)</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Đọc đủ 3 sheet (Danh mục sản phẩm, Khách hàng, Đơn hàng), kiểm tra dòng trùng &amp; lỗ gộp trước khi ghi Transaction.</p>
+              </div>
+
+              <div class="space-y-2">
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Link Google Sheets (chia sẻ công khai)</label>
+                <div class="flex gap-2">
+                  <input id="sys-gsheet-url" type="url" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-mono" />
+                  <button type="button" id="btn-preview-gsheet" onclick="App.previewGoogleSheet()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shrink-0 transition">Tải &amp; Xem trước</button>
+                </div>
+              </div>
+
+              <div class="relative flex items-center py-1">
+                <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+                <span class="flex-shrink mx-3 text-[11px] font-semibold uppercase text-slate-400">Hoặc tải file Excel (.xlsx)</span>
+                <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+              </div>
+
+              <div id="xlsx-dropzone" class="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-6 text-center hover:border-blue-500 transition cursor-pointer" onclick="document.getElementById('xlsx-file-input').click()">
+                <input id="xlsx-file-input" type="file" accept=".xlsx" class="hidden" onchange="App.previewXlsxFile(this.files[0])" />
+                <svg class="w-8 h-8 mx-auto text-slate-400 mb-2" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Kéo thả file .xlsx vào đây hoặc bấm để chọn</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Hỗ trợ Dry-Run Preview trước khi ghi vào SQLite</p>
+              </div>
+            </div>
+
+            <div class="space-y-5">
+              <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs space-y-3">
+                <div>
+                  <h2 class="text-sm font-bold text-slate-900 dark:text-white">Xuất dữ liệu chuẩn tiếng Việt</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Xuất lại file Excel đủ 3 sheet như file gốc hoặc CSV chuẩn UTF-8 BOM không lỗi font.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <a href="/api/system/export/xlsx" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                    <span>Xuất Excel (.xlsx · 3 sheet)</span>
+                  </a>
+                  <a href="/api/system/export/csv?entity=orders" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold transition">CSV Đơn hàng (utf-8-sig)</a>
+                  <a href="/api/system/export/csv?entity=products" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold transition">CSV Sản phẩm (utf-8-sig)</a>
+                  <a href="/api/system/export/csv?entity=customers" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold transition">CSV Khách hàng (utf-8-sig)</a>
+                </div>
+              </div>
+
+              <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs space-y-3">
+                <div>
+                  <h2 class="text-sm font-bold text-slate-900 dark:text-white">Sao lưu &amp; Khôi phục CSDL SQLite (.db)</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Khi khôi phục, hệ thống luôn tự động sao lưu bản hiện tại trước khi ghi đè.</p>
+                </div>
+                <div class="flex flex-wrap gap-2.5">
+                  <a href="/api/system/backup" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-700 text-white text-xs font-semibold transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375"/></svg>
+                    <span>Tải Backup SQLite (.db)</span>
+                  </a>
+                  <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold cursor-pointer transition">
+                    <input id="restore-db-input" type="file" accept=".db" class="hidden" onchange="App.restoreDatabase(this.files[0]); this.value=''" />
+                    <span>Khôi phục từ file .db</span>
+                  </label>
+                </div>
+                <div id="sys-backups-list" class="text-xs text-slate-500 dark:text-slate-400 pt-1"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="import-preview-panel" class="hidden bg-white dark:bg-slate-900 border-2 border-blue-500/40 rounded-2xl p-5 shadow-md space-y-4"></div>
+        </section>
+
+        <!-- SCREEN 7: EMPLOYEES & USER ACCOUNTS (ADMIN ONLY) -->
+        <section id="view-users" class="view-section hidden space-y-5">
+          <div id="users-kpi-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3 flex-1 min-w-[240px]">
+              <input id="users-search" type="search" placeholder="Tìm tên đăng nhập, họ tên, SĐT, email..." oninput="App.loadUsers()" class="w-72 max-w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <select id="users-role-filter" onchange="App.loadUsers()" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium">
+                <option value="">Tất cả vai trò</option>
+                <option value="admin">Quản trị viên</option>
+                <option value="staff">Nhân viên</option>
+              </select>
+            </div>
+            <button type="button" onclick="App.openUserModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+              <span>Tạo tài khoản nhân viên</span>
+            </button>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="data-table w-full text-sm">
+                <thead class="bg-slate-50 dark:bg-slate-800/80 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                  <tr>
+                    <th class="px-4 py-3 text-left">Tên đăng nhập</th>
+                    <th class="px-4 py-3 text-left">Họ và tên</th>
+                    <th class="px-4 py-3 text-left">Vai trò</th>
+                    <th class="px-4 py-3 text-left">Liên hệ</th>
+                    <th class="px-4 py-3 text-left">Đăng nhập gần nhất</th>
+                    <th class="px-4 py-3 text-left">Trạng thái</th>
+                    <th class="px-4 py-3 text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODALS & DRAWERS -->
+  <div id="modal-root" class="fixed inset-0 z-[70] hidden">
+    <div class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm animate-fade-in" onclick="App.closeModal()"></div>
+    <div class="fixed inset-0 overflow-y-auto p-4 flex items-start sm:items-center justify-center pointer-events-none">
+      <div id="modal-card" class="pointer-events-auto relative w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl animate-scale-in my-6 overflow-hidden"></div>
+    </div>
+  </div>
+
+  <div id="drawer-root" class="fixed inset-0 z-[75] hidden">
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs animate-fade-in" onclick="App.closeDrawer()"></div>
+    <div id="drawer-panel" class="fixed inset-y-0 right-0 w-full max-w-2xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl overflow-y-auto animate-slide-right"></div>
+  </div>
+
+  <div id="confirm-modal" class="fixed inset-0 z-[85] hidden">
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+    <div class="fixed inset-0 flex items-center justify-center p-4">
+      <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-2xl space-y-4 animate-scale-in">
+        <h3 id="confirm-title" class="text-base font-bold text-slate-900 dark:text-white">Xác nhận</h3>
+        <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-300"></p>
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button type="button" id="confirm-cancel" class="px-4 py-2 rounded-lg text-sm font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Hủy bỏ</button>
+          <button type="button" id="confirm-ok" class="px-4 py-2 rounded-lg text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">Xác nhận</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/utils.js"></script>
+  <script src="/static/js/charts.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

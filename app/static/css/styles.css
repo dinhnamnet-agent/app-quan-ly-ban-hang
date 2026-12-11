@@ -1,0 +1,91 @@
+:root {
+  --font-sans: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+html {
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.45);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.7);
+}
+
+/* Active nav item */
+.nav-item {
+  transition: all 0.15s ease;
+}
+.nav-item.active {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+}
+.nav-item.active svg {
+  color: #ffffff;
+}
+
+/* Table Sticky & Hover */
+.data-table th {
+  white-space: nowrap;
+  user-select: none;
+}
+.data-table td {
+  vertical-align: middle;
+}
+
+/* Modal & Drawer animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slideInRight {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+.animate-fade-in {
+  animation: fadeIn 0.16s ease-out forwards;
+}
+.animate-slide-right {
+  animation: slideInRight 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.animate-scale-in {
+  animation: scaleIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Sort indicator */
+.sortable-th {
+  cursor: pointer;
+}
+.sortable-th:hover {
+  color: #2563eb;
+}
+.dark .sortable-th:hover {
+  color: #60a5fa;
+}
+
+/* Dropzone highlight */
+.dropzone-active {
+  border-color: #2563eb !important;
+  background-color: rgba(37, 99, 235, 0.06) !important;
+}
