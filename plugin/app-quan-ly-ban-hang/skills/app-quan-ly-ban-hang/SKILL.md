@@ -26,14 +26,19 @@ group: "Lập Trình & Triển Khai Web App"
 | **Giai đoạn 2: Đơn hàng nhanh & Import Sheets** | [`references/02-nghiep-vu-don-hang-va-import-gsheet.md`](./references/02-nghiep-vu-don-hang-va-import-gsheet.md) | Import 1 chạm Google Sheets/Excel (Dry-Run chống trùng), Modal Tạo đơn nhanh (auto mã đơn/mã KH, tìm KH cũ, khóa giá bán, giảm `10%/15%/25%`). |
 | **Giai đoạn 3: Đăng nhập & Phân quyền RBAC** | [`references/03-dang-nhap-phan-quyen-nhan-vien.md`](./references/03-dang-nhap-phan-quyen-nhan-vien.md) | PBKDF2-HMAC-SHA256 + Signed HMAC `HttpOnly Cookie`, 2 vai trò `admin` / `staff`, ẩn menu + chặn API `403` cho Dữ liệu SQLite & Quản lý Nhân viên. |
 | **Giai đoạn 4: Đóng gói Local, Vercel & QA** | [`references/04-dong-goi-local-va-deploy-vercel-qa.md`](./references/04-dong-goi-local-va-deploy-vercel-qa.md) | Chạy 1-click `run.bat`, cấu hình Vercel (`/tmp/sales_app.db` + `api/index.py` + `vercel.json`), bộ 6 test `pytest` & kiểm định Verify-Loop. |
+| **Giai đoạn 5: Tự động tạo App từ Excel bất kỳ** | [`references/05-tu-dong-tao-app-tu-file-excel-bat-ky.md`](./references/05-tu-dong-tao-app-tu-file-excel-bat-ky.md) | Quy trình quét file `.xlsx` người dùng gửi bằng `scripts/inspect_excel_schema.py`, ánh xạ cột/danh mục, sinh App tự động & bàn giao 1-click. |
 
 ---
 
-## 2. Quy Trình 6 Bước Tái Lập Nhanh Ứng Dụng Mới
+## 2. Quy Trình 6 Bước Tái Lập Nhanh Ứng Dụng Mới Từ File Excel Bất Kỳ
 
-1. **Khởi tạo nhanh từ Golden Repo cục bộ (tùy chọn nhanh nhất):**
+1. **Quét cấu trúc file Excel người dùng gửi (nếu có file `.xlsx` riêng):**
    ```powershell
-   python "C:\Users\LG\.gemini\config\skills\app-quan-ly-ban-hang\scripts\scaffold_from_repo.py" --target "D:\DuAnMoi\app-ban-hang" --brand "Tên Shop Mới"
+   python "C:\Users\LG\.gemini\config\skills\app-quan-ly-ban-hang\scripts\inspect_excel_schema.py" "<file_excel_cua_user.xlsx>"
+   ```
+2. **Khởi tạo nhanh từ Golden Repo cục bộ:**
+   ```powershell
+   python "C:\Users\LG\.gemini\config\skills\app-quan-ly-ban-hang\scripts\scaffold_from_repo.py" --target "D:\DuAnMoi\app-ban-hang" --brand "Tên Shop Mới" --fresh-db
    ```
 2. **Thiết kế / Điều chỉnh Schema SQLite (`app/db/schema.sql`):** Luôn bật `PRAGMA foreign_keys = ON` và `PRAGMA journal_mode = WAL`, tách lớp `Repository` để sẵn sàng nâng cấp sang MySQL/PostgreSQL.
 3. **Nạp & Kiểm chứng dữ liệu Google Sheets / `.xlsx`:** Luôn qua bước **Dry-Run Preview** để phát hiện dòng trùng lặp, đơn lợi nhuận âm (`Lỗ gộp`) và lỗi định dạng trước khi ghi bằng Transaction.

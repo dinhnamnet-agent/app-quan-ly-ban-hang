@@ -69,18 +69,22 @@ Mở khung chat Antigravity và gõ:
 
 ---
 
-## 5. Cách sử dụng Skill `App - quản lý bán hàng` trong Antigravity
+## 5. Cách sử dụng Skill `App - quản lý bán hàng` để tự động tạo App từ File Excel bất kỳ
 
-Sau khi cài đặt, bạn chỉ cần gõ lệnh tự nhiên trong khung chat Antigravity:
+Sau khi cài đặt Skill (hoặc Plugin), bất kỳ người dùng nào chỉ cần gửi **File Excel (`.xlsx`)** chứa dữ liệu Sản phẩm, Khách hàng, Đơn hàng của riêng họ (hoặc chỉnh theo file mẫu [`templates/MAU_EXCEL_QUAN_LY_BAN_HANG.xlsx`](./templates/MAU_EXCEL_QUAN_LY_BAN_HANG.xlsx)) và gõ lệnh tự nhiên trong Antigravity:
 
-- **Dựng nhanh một App bán hàng mới cho shop/dự án khác:**
-  > *"Dùng skill `App - quản lý bán hàng` tạo dự án mới tên `Shop Mỹ Phẩm ABC` tại `D:\Projects\shop-abc` từ link Google Sheets này: `<URL>`"*
-- **Hoặc chạy script khởi tạo tức thì bằng dòng lệnh:**
-  ```powershell
-  python "%USERPROFILE%\.gemini\config\skills\app-quan-ly-ban-hang\scripts\scaffold_from_repo.py" --target "D:\Projects\shop-abc" --brand "Shop Mỹ Phẩm ABC" --fresh-db
-  ```
-- **Tùy biến thêm chức năng đúng chuẩn kiến trúc sẵn có:**
-  > *"Theo skill `App - quản lý bán hàng`, thêm chức năng xuất hóa đơn PDF và báo cáo hoa hồng nhân viên, sau đó chạy pytest và deploy lên Vercel."*
+- **Mẫu lệnh tạo App tự động từ file Excel riêng:**
+  > *"Dùng skill `App - quản lý bán hàng`, đọc file Excel `D:\Data\ban_hang_shop_toi.xlsx`, tự động ánh xạ cấu trúc Khách hàng / Sản phẩm / Đơn hàng và dựng trọn bộ Web App tên `Shop ABC` chạy Local SQLite + đăng nhập phân quyền nhân viên + deploy Vercel."*
+- **AI sẽ tự động chạy các công cụ đóng gói sẵn trong Skill:**
+  1. Quét toàn bộ sheet/cột/dòng trùng trong file Excel của bạn:
+     ```powershell
+     python "%USERPROFILE%\.gemini\config\skills\app-quan-ly-ban-hang\scripts\inspect_excel_schema.py" "D:\Data\ban_hang_shop_toi.xlsx"
+     ```
+  2. Khởi tạo dự án mới sạch từ Golden Repo:
+     ```powershell
+     python "%USERPROFILE%\.gemini\config\skills\app-quan-ly-ban-hang\scripts\scaffold_from_repo.py" --target "D:\Projects\shop-abc" --brand "Shop ABC" --fresh-db
+     ```
+  3. Cập nhật ánh xạ cột/danh mục/thành phố theo file Excel thực tế, import bằng Dry-Run Preview, chạy `pytest` xác nhận `Exit code 0`, và mở trình duyệt bàn giao.
 
 ---
 
