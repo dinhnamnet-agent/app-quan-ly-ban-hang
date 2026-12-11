@@ -2,7 +2,9 @@
 
 Ứng dụng Quản lý Bán hàng, Sản phẩm & Tồn kho, Khách hàng (CRM 360°), Hiệu quả Marketing, Đăng nhập & Phân quyền Nhân viên chạy **1-click trên máy Local (FastAPI + SQLite WAL)** và triển khai tức thì lên **Vercel Production** — đóng gói trọn bộ kèm **Antigravity Skill**, **Antigravity Plugin** và công cụ cài đặt.
 
+- **GitHub Repository:** https://github.com/dinhnamnet-agent/app-quan-ly-ban-hang
 - **Bản Live Demo (Vercel):** https://app-ban-hang-gemini.vercel.app
+- **File Excel mẫu chuẩn 3 sheet:** [templates/MAU_EXCEL_QUAN_LY_BAN_HANG.xlsx](./templates/MAU_EXCEL_QUAN_LY_BAN_HANG.xlsx)
 - **Hướng dẫn cài đặt & sử dụng Skill chi tiết:** [HUONG_DAN_CAI_DAT_VA_SU_DUNG_SKILL.md](./HUONG_DAN_CAI_DAT_VA_SU_DUNG_SKILL.md)
 
 ---

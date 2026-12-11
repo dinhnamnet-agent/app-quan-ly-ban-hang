@@ -9,8 +9,9 @@ Tài liệu này hướng dẫn từng bước cách cài đặt **Repo**, **Ski
 | Thành phần | Đường dẫn trong Repo | Vai trò |
 | :--- | :--- | :--- |
 | **Ứng dụng Web hoàn chỉnh** | `app/`, `api/`, `data/sales_app.db` | FastAPI + SQLite (WAL, FK ON), 7 màn hình (Dashboard, Đơn hàng nhanh, Sản phẩm & Kho, CRM 360°, Chiến dịch, Dữ liệu SQLite, Nhân viên), Dark/Light mode. |
-| **Bộ Skill Antigravity chuẩn Javis** | `skill/app-quan-ly-ban-hang/` | `SKILL.md` (UTF-8 0 BOM, description `<= 145` ký tự) + 4 sổ tay `references/01..04` + script `scripts/scaffold_from_repo.py`. |
+| **Bộ Skill Antigravity chuẩn Javis** | `skill/app-quan-ly-ban-hang/` | `SKILL.md` (UTF-8 0 BOM, description `<= 145` ký tự) + 5 sổ tay `references/01..05` + 2 script `scripts/inspect_excel_schema.py` & `scripts/scaffold_from_repo.py`. |
 | **Gói Plugin Antigravity** | `plugin/app-quan-ly-ban-hang/` | `plugin.json`, `assets/logo.svg`, `rules/AGENTS.md` (5 thiết luật vận hành), `skills/app-quan-ly-ban-hang/`. |
+| **File Excel mẫu chuẩn 3 sheet** | `templates/MAU_EXCEL_QUAN_LY_BAN_HANG.xlsx` | File Excel mẫu đầy đủ cấu trúc 3 sheet (`Đơn hàng`, `Danh mục sản phẩm`, `Khách hàng`) để người dùng gửi làm mẫu tạo App mới. |
 | **Công cụ cài đặt & khởi chạy 1-Click** | `run.bat`, `run.py`, `install_skill.bat`, `tools/install_skill.py` | Chạy app local 1 chạm, cài Skill/Plugin 1 chạm, khởi tạo dự án mới từ Golden Repo. |
 | **Bộ kiểm thử tự động & Deploy Vercel** | `tests/test_app.py`, `vercel.json`, `.vercelignore`, `requirements.txt` | 6 bài test `pytest` (schema, import chống trùng, CRUD, snapshot, tạo đơn nhanh, Auth RBAC `401/403`) + cấu hình Vercel Serverless. |
 
@@ -37,7 +38,7 @@ Tài liệu này hướng dẫn từng bước cách cài đặt **Repo**, **Ski
 ### Cách 1: Cài nhanh 1-Click trên Windows (Khuyên dùng)
 1. Clone hoặc tải Repo về máy:
    ```powershell
-   git clone <URL_REPO_GITHUB> "App - quan ly ban hang"
+   git clone https://github.com/dinhnamnet-agent/app-quan-ly-ban-hang.git "App - quan ly ban hang"
    cd "App - quan ly ban hang"
    ```
 2. Nhấn đúp **`install_skill.bat`** (hoặc chạy dòng lệnh bên dưới):
